@@ -1,14 +1,75 @@
 # I²C Utility Card
 
-> **Version 0.1 Draft**
+> **Version 0.4 Draft**
 
 ## Purpose
 
 The I²C Utility card provides a bridge between the 65x Bus and I²C peripheral devices. An onboard microcontroller handles I²C communication, presenting a simple mailbox interface to the 6502 CPU. This offloads timing-critical I²C operations from the main processor.
 
+The card uses extended depth (220mm) to provide a large prototyping area for custom I²C-related circuits in addition to the core bridge functionality.
+
 ---
 
 ## Requirements
+
+### Physical
+
+| Parameter | Value |
+|-----------|-------|
+| Board Format | Eurocard 3U, extended depth |
+| Board Dimensions | 160 mm × 220 mm |
+
+### Prototyping Area
+
+| Parameter | Value |
+|-----------|-------|
+| Grid | 0.1" (2.54mm) through-hole |
+| Usable Area | Approximately 100 mm × 140 mm |
+| Pad Style | Plated through-hole, individual pads |
+| Power Rails | +5V, +3.3V, and GND along edges |
+
+The extended depth provides room for both the I²C bridge circuitry and a general-purpose prototyping area for custom I²C-related circuits or additional logic.
+
+### Card Layout
+
+```
+             FRONT EDGE (visible to user)
+                       ^
++------------------------------------------------------+
+|  +5V rail   +3.3V rail                               |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
++------------------------------------------------------+
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
+|         FULL-WIDTH PROTOTYPING AREA                  |
+|              (~100 x 140 mm)                         |
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
++------------------------------------------------------+  --- DiagModule
+|                                         [DIAG]       |      daughter card
+|  +-------+ +----------+ +------+ [Qwiic] [Debug]     |      mounts here
+|  | Addr  | | Mailbox  | | MCU  |         1x8 hdr     |      (piggyback)
+|  | Decode| | Logic    | |(I2C) |                     |
+|  +-------+ +----------+ +------+                     |
+|                                                      |
+|  [J3 J2 J1 J0]  Slot Select Jumpers                  |
+|                                                      |
++------------------------------------------------------+  ---
+|                  DIN 41612 CONNECTOR                 |
++------------------------------------------------------+
+                       v
+             BACK EDGE (into backplane)
+
+                  <-- 160 mm -->
+```
 
 ### Architecture
 
@@ -182,6 +243,42 @@ This card explicitly does **not** include:
 
 ## Implementation Notes
 
+### Prototyping Area Usage
+
+The extended depth (220mm) provides approximately 100 × 140 mm of prototyping space. Suggested uses:
+
+- Additional I²C buffer/multiplexer circuits
+- Custom I²C device interfaces
+- Signal conditioning for sensors
+- LED indicators or display modules
+- Additional Qwiic/Stemma QT connectors
+
+The prototyping area has access to:
+- +5V and GND power rails
+- +3.3V from the onboard LDO
+- Directly wired to MCU GPIO (if desired)
+
+### DiagModule Connector (Optional)
+
+The card includes a 1×8 pin header for an optional [DiagModule daughter card](SPECIFICATION.md#diagmodule-connector-optional). The DiagModule is a small piggyback PCB that mounts vertically above the decode logic, facing the front of the card cage.
+
+#### Connector
+
+| Pin | Signal | Source |
+|-----|--------|--------|
+| 1 | GND | Ground |
+| 2 | VCC | +5V (or +3.3V from LDO) |
+| 3 | SLOT0 | J0 jumper |
+| 4 | SLOT1 | J1 jumper |
+| 5 | SLOT2 | J2 jumper |
+| 6 | SLOT3 | J3 jumper |
+| 7 | SEL_n | Mailbox select from 74HCT688 |
+| 8 | GND | Ground |
+
+The DiagModule daughter card (sold/built separately) plugs into this header and displays the configured slot address. See [main specification](SPECIFICATION.md#diagmodule-connector-optional) for daughter card variants (LED or OLED).
+
+*Note: DiagModule is entirely optional. Leave the header unpopulated if not needed.*
+
 ### Level Shifting
 
 If using a 5V MCU with 3.3V I²C:
@@ -230,12 +327,13 @@ The MCU firmware handles:
 
 | Component | Part Number | Quantity |
 |-----------|-------------|----------|
-| MCU | RP2040 or ATmega328P | 1 |
+| MCU (I²C Bridge) | RP2040 or ATmega328P | 1 |
 | Address Comparator | 74HCT688 | 1 |
 | Jumper Block | 1×4 with shunts | 1 |
 | 3.3V LDO | AMS1117-3.3 or similar | 1 |
 | Level Shifter | TXS0102 | 1 (if needed) |
 | Qwiic Connector | JST-SH 4-pin | 1–2 |
+| DiagModule Header | 1×8 0.1" (optional) | 1 |
 | Decoupling | 100 nF ceramic | 4–5 |
 | Decoupling | 10 µF | 2 |
 | I²C Pull-ups | 4.7kΩ | 2 |
@@ -301,5 +399,8 @@ read_i2c:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.4 | 2026-01 | DiagModule now piggyback daughter card; full-width proto area |
+| 0.3 | 2026-01 | Added optional DiagModule with USB-C and 14-seg LED/OLED display |
+| 0.2 | 2026-01 | Extended to 220mm depth, added prototyping area |
 | 0.1 | 2026-01 | Initial draft |
 

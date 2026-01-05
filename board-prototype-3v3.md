@@ -1,21 +1,28 @@
 # 3.3V Prototype Card
 
-> **Version 0.1 Draft**
+> **Version 0.3 Draft**
 
 ## Purpose
 
-The 3.3V Prototype card provides a prototyping area for circuits operating at 3.3V logic levels. It includes bidirectional level shifters to safely interface 3.3V devices with the 5V system bus, making it ideal for modern sensors, displays, and microcontrollers.
+The 3.3V Prototype card provides a large prototyping area for circuits operating at 3.3V logic levels. It uses extended depth (220mm) to maximize prototyping space. The card includes bidirectional level shifters to safely interface 3.3V devices with the 5V system bus, making it ideal for modern sensors, displays, and microcontrollers.
 
 ---
 
 ## Requirements
+
+### Physical
+
+| Parameter | Value |
+|-----------|-------|
+| Board Format | Eurocard 3U, extended depth |
+| Board Dimensions | 160 mm × 220 mm |
 
 ### Prototyping Area
 
 | Parameter | Value |
 |-----------|-------|
 | Grid | 0.1" (2.54mm) through-hole |
-| Usable Area | Approximately 70mm × 50mm |
+| Usable Area | Approximately 140 mm × 160 mm |
 | Pad Style | Plated through-hole, individual pads |
 | Logic Level | 3.3V throughout proto area |
 | Power Rails | +3.3V and GND along edges |
@@ -252,31 +259,65 @@ Include input and output capacitors per LDO datasheet (typically 10µF each).
 
 *74LVC245 recommended for simplicity and availability in DIP.*
 
-### Prototyping Area Layout
+### Card Layout (Extended Depth)
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  +3.3V RAIL                                                 │
-│  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○    │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│                 3.3V PROTOTYPING AREA                       │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│                                                             │
-├─────────────────────────────────────────────────────────────┤
-│  GND RAIL                                                   │
-│  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○    │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  [LDO]  [74LVC245x3]  [74HCT688]  [74LVC138]  [JUMPERS]     │
-│                                                             │
-├─────────────────────────────────────────────────────────────┤
-│                    DIN 41612 CONNECTOR                      │
-└─────────────────────────────────────────────────────────────┘
+             FRONT EDGE (visible to user)
+                       ^
++------------------------------------------------------+
+|  +3.3V RAIL                                          |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
++------------------------------------------------------+
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
+|       FULL-WIDTH 3.3V PROTOTYPING AREA               |
+|              (~140 x 160 mm)                         |
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
++------------------------------------------------------+
+|  GND RAIL                                            |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
++------------------------------------------------------+  --- DiagModule
+|                                         [DIAG]       |      daughter card
+|  [LDO] [74LVC245x3] [74HCT688] [138] [JUMPERS] [HDR] |      mounts here
+|                                         1x8 hdr      |      (piggyback)
++------------------------------------------------------+  ---
+|                  DIN 41612 CONNECTOR                 |
++------------------------------------------------------+
+                       v
+             BACK EDGE (into backplane)
+
+                  <-- 160 mm -->
 ```
+
+### DiagModule Connector (Optional)
+
+The card includes a 1×8 pin header for an optional [DiagModule daughter card](SPECIFICATION.md#diagmodule-connector-optional). The DiagModule is a small piggyback PCB that mounts vertically above the decode logic, facing the front of the card cage.
+
+#### Connector
+
+| Pin | Signal | Source |
+|-----|--------|--------|
+| 1 | GND | Ground |
+| 2 | VCC | +3.3V (from LDO) |
+| 3 | SLOT0 | J0 jumper |
+| 4 | SLOT1 | J1 jumper |
+| 5 | SLOT2 | J2 jumper |
+| 6 | SLOT3 | J3 jumper |
+| 7 | SEL_n | SLOT_SEL_n from 74HCT688 |
+| 8 | GND | Ground |
+
+The DiagModule daughter card (sold/built separately) plugs into this header and displays the configured slot address. See [main specification](SPECIFICATION.md#diagmodule-connector-optional) for daughter card variants (LED or OLED).
+
+*Note: DiagModule connector provides 3.3V. Use 3.3V-compatible DiagModule variant.*
 
 ### Component Suggestions
 
@@ -290,7 +331,8 @@ Include input and output capacitors per LDO datasheet (typically 10µF each).
 | Decoder | 74LVC138 | 1 |
 | Jumper Block | 1×4 with shunts | 1 |
 | Proto Header | 2×20 0.1" | 1 |
-| Decoupling | 100 nF ceramic | 6 |
+| DiagModule Header | 1×8 0.1" (optional) | 1 |
+| Decoupling | 100 nF ceramic | 8 |
 | LDO Input Cap | 10 µF ceramic | 1 |
 | LDO Output Cap | 10 µF ceramic | 1 |
 | DIN 41612 | Type C, 96-pin, right-angle | 1 |
@@ -333,5 +375,7 @@ Include input and output capacitors per LDO datasheet (typically 10µF each).
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.3 | 2026-01 | DiagModule now piggyback daughter card; full-width proto area restored |
+| 0.2 | 2026-01 | Revised layout: DiagModule at front-right, added USB-C, 14-seg LED option |
 | 0.1 | 2026-01 | Initial draft |
 

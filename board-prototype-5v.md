@@ -1,21 +1,28 @@
 # 5V Prototype Card
 
-> **Version 0.1 Draft**
+> **Version 0.3 Draft**
 
 ## Purpose
 
-The 5V Prototype card provides a general-purpose prototyping area for custom circuits operating at 5V TTL levels. It includes address decoding logic and breaks out all necessary bus signals for user experimentation.
+The 5V Prototype card provides a large general-purpose prototyping area for custom circuits operating at 5V TTL levels. It uses extended depth (220mm) to maximize prototyping space. The card includes address decoding logic and breaks out all necessary bus signals for user experimentation.
 
 ---
 
 ## Requirements
+
+### Physical
+
+| Parameter | Value |
+|-----------|-------|
+| Board Format | Eurocard 3U, extended depth |
+| Board Dimensions | 160 mm × 220 mm |
 
 ### Prototyping Area
 
 | Parameter | Value |
 |-----------|-------|
 | Grid | 0.1" (2.54mm) through-hole |
-| Usable Area | Approximately 80mm × 60mm |
+| Usable Area | Approximately 140 mm × 180 mm |
 | Pad Style | Plated through-hole, individual pads |
 | Power Rails | +5V and GND along edges |
 
@@ -154,41 +161,53 @@ This card explicitly does **not** include:
 
 ## Implementation Notes
 
-### Prototyping Area Layout
+### Card Layout (Extended Depth)
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  +5V RAIL                                                   │
-│  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○    │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│                    PROTOTYPING AREA                         │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│    ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○      │
-│                                                             │
-├─────────────────────────────────────────────────────────────┤
-│  GND RAIL                                                   │
-│  ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○ ○    │
-├─────────────────────────────────────────────────────────────┤
-│                                                             │
-│  [74HCT688]  [74HCT138]  [JUMPERS]  [BUS HEADER]            │
-│                                                             │
-├─────────────────────────────────────────────────────────────┤
-│                    DIN 41612 CONNECTOR                      │
-└─────────────────────────────────────────────────────────────┘
+             FRONT EDGE (visible to user)
+                       ^
++------------------------------------------------------+
+|  +5V RAIL                                            |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
++------------------------------------------------------+
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
+|         FULL-WIDTH PROTOTYPING AREA                  |
+|              (~140 x 180 mm)                         |
+|                                                      |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
+|                                                      |
++------------------------------------------------------+
+|  GND RAIL                                            |
+|  o o o o o o o o o o o o o o o o o o o o o o o o     |
++------------------------------------------------------+  --- DiagModule
+|                            [DIAG]                    |      daughter card
+|  [74HCT688]  [74HCT138]  [JUMPERS]  [BUS HEADER]     |      mounts here
+|                            1x8 hdr                   |      (piggyback)
++------------------------------------------------------+  ---
+|                  DIN 41612 CONNECTOR                 |
++------------------------------------------------------+
+                       v
+             BACK EDGE (into backplane)
+
+                  <-- 160 mm -->
 ```
 
 ### DIP Socket Footprints (Optional)
 
 Consider including footprints for common DIP sizes:
-- 2× DIP-14 (directly directly small logic)
-- 2× DIP-16 (directly directly small logic)
-- 1× DIP-20
-- 1× DIP-28 (RAM/ROM/larger chips)
+- 4× DIP-14 (small logic)
+- 4× DIP-16 (small logic)
+- 2× DIP-20
+- 2× DIP-28 (RAM/ROM/larger chips)
+- 1× DIP-40 (larger ICs)
 
 ### Accent-Accent Interrupt Connection
 
@@ -196,6 +215,27 @@ To assert IRQ_n or NMI_n from user circuitry:
 - Use directly-directly (74HCT05) or directly-directly transistor
 - Connect to IRQ_n/NMI_n pads on signal header
 - Do NOT use push-pull outputs (directly-directly required)
+
+### DiagModule Connector (Optional)
+
+The card includes a 1×8 pin header for an optional [DiagModule daughter card](SPECIFICATION.md#diagmodule-connector-optional). The DiagModule is a small piggyback PCB that mounts vertically above the decode logic, facing the front of the card cage.
+
+#### Connector
+
+| Pin | Signal | Source |
+|-----|--------|--------|
+| 1 | GND | Ground |
+| 2 | VCC | +5V |
+| 3 | SLOT0 | J0 jumper |
+| 4 | SLOT1 | J1 jumper |
+| 5 | SLOT2 | J2 jumper |
+| 6 | SLOT3 | J3 jumper |
+| 7 | SEL_n | SLOT_SEL_n from 74HCT688 |
+| 8 | GND | Ground |
+
+The DiagModule daughter card (sold/built separately) plugs into this header and displays the configured slot address. See [main specification](SPECIFICATION.md#diagmodule-connector-optional) for daughter card variants (LED or OLED).
+
+*Note: DiagModule is entirely optional. Leave the header unpopulated if not needed.*
 
 ### Component Suggestions
 
@@ -205,7 +245,8 @@ To assert IRQ_n or NMI_n from user circuitry:
 | Decoder | 74HCT138 | 1 |
 | Jumper Block | 1×4 with shunts | 1 |
 | Bus Header | 2×20 0.1" | 1 |
-| Decoupling | 100 nF ceramic | 3 |
+| DiagModule Header | 1×8 0.1" (optional) | 1 |
+| Decoupling | 100 nF ceramic | 4 |
 | DIN 41612 | Type C, 96-pin, right-angle | 1 |
 
 ### Schematic Block Diagram
@@ -240,5 +281,7 @@ To assert IRQ_n or NMI_n from user circuitry:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.3 | 2026-01 | DiagModule now piggyback daughter card; full-width proto area restored |
+| 0.2 | 2026-01 | Revised layout: DiagModule at front-right, added USB-C, 14-seg LED option |
 | 0.1 | 2026-01 | Initial draft |
 

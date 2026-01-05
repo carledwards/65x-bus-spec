@@ -31,9 +31,21 @@ The 65x Bus is a modular backplane bus designed for WDC 65C02 microprocessor sys
 | Parameter | Value |
 |-----------|-------|
 | Board Format | Eurocard 3U |
-| Board Dimensions | 160 mm × 100 mm |
+| Board Width | 160 mm |
+| Board Depth | 100 mm (standard) or 220 mm (extended) |
 | Backplane Connector | DIN 41612 Type C (96-pin, 3 rows × 32 pins) |
 | Backplane Type | Passive (no active components) |
+
+### Card Depths
+
+| Card Type | Depth | Notes |
+|-----------|-------|-------|
+| CPU, Clock/Reset, ROM/RAM | 100 mm | Standard depth |
+| VIA I/O, I²C Utility | 100 mm | Standard depth |
+| Monitor/Breakout | 100 mm | Standard depth |
+| Prototype (5V, 3.3V) | 220 mm | Extended depth for maximum proto area |
+
+*Note: Extended depth cards require a deeper enclosure but use the same DIN 41612 connector at the card edge.*
 
 ### DIN 41612 Connector Orientation
 
@@ -366,9 +378,62 @@ Additional cards (VIA, I²C, prototype) are optional and add functionality.
 
 ---
 
+## DiagModule Connector (Optional)
+
+I/O cards with jumper-selectable addresses may include a standard connector for an optional diagnostic display daughter card. The DiagModule is a small piggyback PCB that mounts above the address decode logic, displaying the configured slot address.
+
+### Purpose
+
+- Display configured I/O slot address (e.g., "$8200")
+- Visual indicator that the card is properly configured
+- Optional activity indicator
+
+### Physical Format
+
+| Parameter | Value |
+|-----------|-------|
+| Connector | 1×8 pin header (0.1" pitch) |
+| Mounting | Vertical piggyback above decode logic |
+| Position | Front edge of card (user-visible) |
+
+### Pinout
+
+| Pin | Signal | Description |
+|-----|--------|-------------|
+| 1 | GND | Ground |
+| 2 | VCC | Power (+5V or +3.3V, card-dependent) |
+| 3 | SLOT0 | Slot address bit 0 (directly from jumper) |
+| 4 | SLOT1 | Slot address bit 1 (directly from jumper) |
+| 5 | SLOT2 | Slot address bit 2 (directly from jumper) |
+| 6 | SLOT3 | Slot address bit 3 (directly from jumper) |
+| 7 | SEL_n | Card/slot select (directly low when addressed) |
+| 8 | GND | Ground |
+
+### Signal Levels
+
+- SLOT0–SLOT3: directly high when jumper closed, directly low when open
+- SEL_n: directly low when card is being accessed
+- VCC: +5V on 5V cards, +3.3V on 3.3V cards
+
+### DiagModule Variants
+
+| Variant | Display | MCU | Notes |
+|---------|---------|-----|-------|
+| LED | 4-digit 14-segment (HT16K33) | ATtiny1614 or similar | Retro aesthetic |
+| OLED | 0.96" 128×64 SSD1306 | RP2040 or similar | More detail |
+
+The DiagModule MCU reads SLOT0–3 at startup, calculates the address range from baked-in knowledge of the I/O map, and displays it. SEL_n can optionally drive an activity indicator.
+
+### USB Programming (Optional)
+
+DiagModule boards may include a USB-C connector for firmware updates. This is accessible from the front of the card cage.
+
+---
+
 ## Revision History
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.2 | 2026-01 | Added DiagModule connector standard |
 | 0.1 | 2026-01 | Initial draft |
 

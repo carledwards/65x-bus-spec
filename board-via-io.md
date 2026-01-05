@@ -1,14 +1,21 @@
 # VIA I/O Card (65C22)
 
-> **Version 0.1 Draft**
+> **Version 0.3 Draft**
 
 ## Purpose
 
-The VIA I/O card provides general-purpose parallel I/O using the WDC 65C22 Versatile Interface Adapter. It offers two 8-bit bidirectional ports, timers, and handshaking capabilities for interfacing with external hardware.
+The VIA I/O card provides general-purpose parallel I/O using the WDC 65C22 Versatile Interface Adapter. It offers two 8-bit bidirectional ports, timers, and handshaking capabilities for interfacing with external hardware. The card includes a small prototyping area for adding driver circuits or port expanders.
 
 ---
 
 ## Requirements
+
+### Physical
+
+| Parameter | Value |
+|-----------|-------|
+| Board Format | Eurocard 3U, standard depth |
+| Board Dimensions | 160 mm × 100 mm |
 
 ### VIA Chip
 
@@ -247,11 +254,78 @@ This card explicitly does **not** include:
 
 ## Implementation Notes
 
+### Prototyping Area
+
+The card includes a small prototyping area for custom add-on circuits:
+
+| Parameter | Value |
+|-----------|-------|
+| Usable Area | Approximately 40 mm × 50 mm |
+| Grid | 0.1" (2.54mm) through-hole |
+| Power Rails | +5V and GND along edges |
+
+#### Suggested Uses
+
+- Buffer/driver circuits (ULN2803, UDN2981)
+- Optocoupler interfaces
+- Relay drivers
+- LED indicators for port status
+- Pull-up/pull-down resistor networks
+- Simple glue logic
+
+#### Card Layout
+
+```
+             FRONT EDGE (visible to user)
+                       ^
++------------------------------------------------------+
+|                                                      |
+|  [VIA 65C22]           [Proto Area 40x60mm]          |
+|  [DIP-40]              o o o o o o o o o o o o       |
+|                        o o o o o o o o o o o o       |
+|                        o o o o o o o o o o o o       |
+|                        o o o o o o o o o o o o       |
+|                        o o o o o o o o o o o o       |
+|                                                      |
++------------------------------------------------------+  --- DiagModule
+|                                         [DIAG]       |      daughter card
+|  [74HCT688] [JUMPERS]  [Header A] [Header B]         |      mounts here
+|                                         1x8 hdr      |      (piggyback)
++------------------------------------------------------+  ---
+|                  DIN 41612 CONNECTOR                 |
++------------------------------------------------------+
+                       v
+             BACK EDGE (into backplane)
+
+                  <-- 160 mm -->
+```
+
+### DiagModule Connector (Optional)
+
+The card includes a 1×8 pin header for an optional [DiagModule daughter card](SPECIFICATION.md#diagmodule-connector-optional). The DiagModule is a small piggyback PCB that mounts vertically above the decode logic, facing the front of the card cage.
+
+#### Connector
+
+| Pin | Signal | Source |
+|-----|--------|--------|
+| 1 | GND | Ground |
+| 2 | VCC | +5V |
+| 3 | SLOT0 | J0 jumper |
+| 4 | SLOT1 | J1 jumper |
+| 5 | SLOT2 | J2 jumper |
+| 6 | SLOT3 | J3 jumper |
+| 7 | SEL_n | CS2_n from 74HCT688 |
+| 8 | GND | Ground |
+
+The DiagModule daughter card (sold/built separately) plugs into this header and displays the configured slot address. See [main specification](SPECIFICATION.md#diagmodule-connector-optional) for daughter card variants (LED or OLED).
+
+*Note: DiagModule is entirely optional. Leave the header unpopulated if not needed.*
+
 ### Interrupt Handling
 
-The VIA IRQ_n output is directly directly:
+The VIA IRQ_n output is directly connected:
 - Connect directly to bus IRQ_n (directly active line)
-- The VIA uses directly directly output, compatible with directly directly directly bus
+- The VIA uses open-drain output, compatible with the bus
 
 ### Decoupling
 
@@ -273,6 +347,7 @@ For protection against external shorts:
 | Comparator | 74HCT688 | 1 |
 | IDC Header | 2×10 0.1" shrouded | 2 |
 | Jumper Block | 1×4 with shunts | 1 |
+| DiagModule Header | 1×8 0.1" (optional) | 1 |
 | Decoupling | 100 nF ceramic | 2 |
 | Bulk Cap | 10 µF electrolytic | 1 |
 | DIN 41612 | Type C, 96-pin, right-angle | 1 |
@@ -338,5 +413,7 @@ read_portb:
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 0.3 | 2026-01 | DiagModule now piggyback daughter card; more proto area |
+| 0.2 | 2026-01 | Added optional DiagModule with USB-C and 14-seg LED/OLED display |
 | 0.1 | 2026-01 | Initial draft |
 
